@@ -4,7 +4,7 @@
 
 **An AI-assisted image annotation platform that learns from every correction you make.**
 
-Upload images, define your own classes, and label with AI suggestions from the very first image.
+Upload images, define our own classes, and label with AI suggestions from the very first image.
 The more you label, the better the suggestions get.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -33,9 +33,7 @@ The more you label, the better the suggestions get.
 - [Architecture](#-architecture)
 - [Evaluation](#-evaluation)
 - [What is ours and what is used](#-what-is-ours-and-what-is-used)
-- [Project structure](#-project-structure)
 - [Links](#-links)
-- [References](#-references)
 
 ---
 
@@ -43,9 +41,9 @@ The more you label, the better the suggestions get.
 
 | | Feature | What it does |
 |---|---|---|
-| 🎯 | **Zero-shot suggestions** | OWLv2 is prompted with *your* class names ("a photo of a forklift"), so suggestions appear on image one, for any domain, with no training |
-| 🔁 | **Learning loop** | Every 20 finished images a Faster R-CNN is fine-tuned on your corrected labels, with one output per project class |
-| 🛡️ | **Model guard** | Each new model is tested on held-out images against what you have now. Only a better model is deployed |
+| 🎯 | **Zero-shot suggestions** | OWLv2 is prompted with the class names, so suggestions appear on image, for any domain, with no training |
+| 🔁 | **Learning loop** | Every 20 finished images a Faster R-CNN is fine-tuned on the corrected labels, with one output per project class |
+| 🛡️ | **Model guard** | Each new model is tested on held-out images against what it has now. Only a better model is deployed |
 | ✂️ | **One-click segmentation** | SAM 2.1: click an object to get its outline, or turn every box into a polygon in one batch |
 | 🔍 | **Focus mode** | Re-runs SAM on a zoomed window for tiny objects |
 | 🧠 | **Active learning** | After each round, unlabeled images are ranked by model uncertainty and "Next" jumps to the most useful one |
@@ -62,9 +60,9 @@ Evaluated on three very different domains with the same pipeline:
 
 | Domain | Dataset | Classes | Trained model | AP50 | mAP |
 |---|---|---|---|---|---|
-| 🍎 Orchard | MinneApple | apple | 200 images | **0.77** | 0.38 |
+| 🍎 Orchard | MinneApple | apples | 200 images | **0.77** | 0.38 |
 | 🩸 Medical microscopy | BCCD | red blood cell, white blood cell, platelet | 50 images | **0.90** | 0.59 |
-| 🏙️ Everyday scenes | COCO subset | person, bicycle, car, dog, bottle, chair | 50 images | **0.43** | 0.25 |
+| 🏙️ Everyday scenes | COCO subset | person, bicycle, car, dog, bottle, chair, etc.. | 50 images | **0.43** | 0.25 |
 
 **User study** (4 participants, manual vs. assisted, counterbalanced):
 
@@ -72,7 +70,7 @@ Evaluated on three very different domains with the same pipeline:
 |---|---|
 | ⏱️ Time per image | **64% less** with AI assistance |
 | 😊 System Usability Scale | **82.5** ("excellent" range) |
-| 🤖 Simulated annotator (IoU 0.80 target) | **58%** effort saved |
+| 🤖 Simulated annotator | **58%** effort saved |
 
 <p align="center">
   <img src="docs/detector_curve.png" width="48%" alt="Detector learning curve">
@@ -87,11 +85,11 @@ The full analysis is in the [project report](docs/LabelLoop_Report.pdf).
 
 ```mermaid
 flowchart LR
-    A["📤 Upload images"] --> B["🎯 Zero-shot suggestions<br/>OWLv2 + your class names"]
-    B --> C["✍️ You accept, fix or draw<br/>boxes and SAM polygons"]
+    A["📤 Upload images"] --> B["🎯 Zero-shot suggestions<br/>OWLv2 + the class names"]
+    B --> C["✍️ We accept, fix or draw<br/>boxes and SAM polygons"]
     C --> D{"20 images done?"}
     D -- no --> B
-    D -- yes --> E["🏋️ Fine-tune Faster R-CNN<br/>on your labels"]
+    D -- yes --> E["🏋️ Fine-tune Faster R-CNN<br/>on the labels"]
     E --> F{"🛡️ Better on<br/>held-out images?"}
     F -- yes --> G["🚀 Deploy new model<br/>+ rank images by uncertainty"]
     F -- no --> H["Keep current model"]
@@ -99,8 +97,6 @@ flowchart LR
     H --> C
     C --> X["📦 Export COCO / YOLO / VOC"]
 ```
-
-Classes with fewer than 10 labeled examples, or classes added later, keep getting zero-shot help, so a new class is never left without suggestions.
 
 ---
 
@@ -152,31 +148,7 @@ cd frontend && npm install && npm run dev      # http://localhost:5173
 <details>
 <summary><b>⌨️ Keyboard shortcuts</b></summary>
 
-| Key | Action |
-|---|---|
-| `V` / `B` / `P` / `S` | select, box, polygon, smart (SAM) tool |
-| Smart: click / right-click / drag | object point / background point / box prompt, `Enter` accepts |
-| click / right-click a dashed box | accept / reject a suggestion |
-| `A` | accept all suggestions |
-| `R` | boxes to polygons with SAM (selected box, or all) |
-| `L` | show or hide suggestion labels |
-| `1`-`9` | choose class (re-labels the selected object too) |
-| `Enter` | close polygon |
-| `Backspace` | remove last polygon point, otherwise delete selected |
-| `Delete` | delete selected |
-| `Esc` | cancel drawing / deselect |
-| `Tab` / `Shift+Tab` | next / previous object |
-| `Ctrl+Z` / `Ctrl+Shift+Z` | undo / redo |
-| `Ctrl+S` | save now |
-| `Ctrl+Enter` | mark done, go to next |
 | `←` / `→` | previous / next image |
-| `Space`+drag, middle drag | pan |
-| wheel, `+` / `-`, `F` | zoom, fit |
-| `H` | hide annotations |
-| `?` | help overlay |
-
-Polygon editing with the select tool: drag a vertex to move it, click a midpoint to insert one, right-click a vertex to delete it, drag the shape to move it.
-</details>
 
 ---
 
@@ -189,7 +161,7 @@ Polygon editing with the select tool: drag a vertex to move it, click a midpoint
 | `yolo-seg` | `labels/*.txt`, `data.yaml`, `images/` | boxes exported as 4-point polygons |
 | `voc` | `Annotations/*.xml`, `JPEGImages/` | 1-based inclusive integer corners |
 
-Every COCO annotation carries `attributes.source` (`manual`, `sam` or `detector`), so you can see exactly how much of a dataset came from the AI. File names are prefixed with the image id, so two uploads with the same name never collide.
+Every COCO annotation carries `attributes.source` (`manual`, `sam` or `detector`), so we can see exactly how much of a dataset came from the AI. File names are prefixed with the image id, so two uploads with the same name never collide.
 
 ---
 
@@ -222,7 +194,7 @@ flowchart LR
 ```
 
 - **Frontend:** all geometry is stored in image pixel coordinates and the stage applies zoom and pan, so shapes never drift. Undo and redo live on the client, and a save replaces an image's annotation set in one request.
-- **Backend:** uploads are normalised (EXIF rotation baked in, 16-bit TIFFs converted to 8 bit) so what you see is what the model sees.
+- **Backend:** uploads are normalised (EXIF rotation baked in, 16-bit TIFFs converted to 8 bit) so what we see is what the model sees.
 - **Models:** OWLv2, Faster R-CNN and SAM 2.1 run inside the backend, with caching and memory management so all three fit on a normal laptop CPU.
 - **Interaction logging:** every action is logged with a timestamp and the session mode (`manual` or `assisted`). This is the raw data behind the effort numbers, downloadable per project.
 
@@ -232,22 +204,7 @@ flowchart LR
 
 ## 🔬 Evaluation
 
-All evaluation scripts run inside the backend container and write to `eval/results/`. Details in [`eval/README.md`](eval/README.md) and data preparation in [`scripts/README.md`](scripts/README.md).
-
-| Command | Measures |
-|---|---|
-| `make eval-detector` | learning curve: pretrained vs. fine-tuned on 25 / 50 / 100 / 200 images |
-| `make eval-sam` | SAM plain vs. focus mode: NoC@80/85/90, mIoU per click, ms per click |
-| `make eval-sim` | simulated annotator calibrated from real user logs |
-| `make eval-al` | active learning: uncertainty vs. random sampling |
-| `make eval-effort` | user study: time, clicks and quality, manual vs. assisted |
-| `make eval-failures` | failure case galleries for SAM and the detector |
-| `make eval-generalize` | COCO subset: zero-shot vs. learning loop vs. SAM |
-| `make eval-generalize-bccd` | BCCD blood cells: zero-shot vs. learning loop |
-
-Metrics: COCO mAP via pycocotools, Hungarian matching for quality against ground truth, NoC protocol for interactive segmentation.
-
----
+All evaluation scripts run inside the backend container and write to `eval/results/`.
 
 ## 🧩 What is ours and what is used
 
@@ -268,32 +225,6 @@ All application logic, the training pipeline and the model integration are writt
 
 ---
 
-## 🗂️ Project structure
-
-```
-labelloop/
-├── backend/
-│   ├── app/
-│   │   ├── main.py          FastAPI app
-│   │   ├── models.py        database schema
-│   │   ├── storage.py       image ingestion (EXIF, 16-bit)
-│   │   ├── analytics.py     effort metrics (shared by app and report)
-│   │   ├── routers/         projects, images, annotations, logs, export, ai
-│   │   ├── ml/              zero-shot (OWLv2), detector + training loop, SAM, metrics
-│   │   └── export/          COCO / YOLO / VOC writers
-│   └── tests/               64 tests: exporters, geometry, metrics, SAM, zero-shot, API
-├── frontend/
-│   └── src/
-│       ├── components/      ProjectList, ProjectPage, AnnotatePage, AnnotationCanvas, ModelChart
-│       └── lib/             API client, logger, undo history, geometry
-├── eval/                    evaluation scripts
-├── scripts/                 data preparation and Hugging Face release
-├── docs/                    report, screenshot, figures
-├── docker-compose.yml
-├── docker-compose.gpu.yml
-└── Makefile
-```
-
 ---
 
 ## 🔗 Links
@@ -306,19 +237,6 @@ labelloop/
 | 🤖 Trained models | [Kalhara14/multidomain-detectors](https://huggingface.co/Kalhara14/multidomain-detectors) (apples, blood cells, everyday scenes) |
 
 ---
-
-## 📚 References
-
-- **MinneApple:** N. Häni, P. Roy, V. Isler. MinneApple: A Benchmark Dataset for Apple Detection and Segmentation. IEEE RA-L, 2020.
-- **SAM 2:** N. Ravi et al. SAM 2: Segment Anything in Images and Videos. arXiv:2408.00714, 2024.
-- **OWLv2:** M. Minderer, A. Gritsenko, N. Houlsby. Scaling Open-Vocabulary Object Detection. NeurIPS 2023.
-- **Faster R-CNN:** S. Ren, K. He, R. Girshick, J. Sun. NeurIPS 2015. torchvision v2 weights: Y. Li et al., 2021.
-- **COCO:** T.-Y. Lin et al. Microsoft COCO: Common Objects in Context. ECCV 2014.
-- **BCCD:** Shenggan et al. BCCD: Blood Cell Count and Detection dataset, 2018 (MIT licence). https://github.com/Shenggan/BCCD_Dataset
-- **Active learning:** B. Settles. Active Learning Literature Survey. University of Wisconsin-Madison, TR 1648, 2009.
-- **Focus view:** X. Chen et al. FocalClick: Towards Practical Interactive Image Segmentation. CVPR 2022.
-- **NoC protocol:** K. Sofiiuk, I. Petrov, A. Konushin. Reviving Iterative Training with Mask Guidance for Interactive Segmentation. ICIP 2022.
-- **Extreme clicking:** D. P. Papadopoulos et al. Extreme Clicking for Efficient Object Annotation. ICCV 2017.
 
 <div align="center">
 
