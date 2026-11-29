@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔁 Annova
+# ✨ Annova
 
 *Annova = **Ann**otation + **nova** (Latin for "new"): every correction you make gives the model something new to learn.*
 
