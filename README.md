@@ -144,12 +144,6 @@ cd frontend && npm install && npm run dev      # http://localhost:5173
 3. **Annotate.** Suggestions appear as dashed boxes. Click to accept, right-click to reject, `A` to accept all. Draw boxes (`B`), polygons (`P`) or click objects with the smart tool (`S`). Work is autosaved.
 4. **Finish** an image with `Ctrl+Enter`. LabelLoop jumps to the next one and trains in the background.
 5. **Export** from the project page.
-
-<details>
-<summary><b>⌨️ Keyboard shortcuts</b></summary>
-
-| `←` / `→` | previous / next image |
-
 ---
 
 ## 📦 Export formats
