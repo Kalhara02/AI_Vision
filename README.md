@@ -2,7 +2,7 @@
 
 # ✨ Annova
 
-*Annova = **Ann**otation + **nova** (Latin for "new"): every correction you make gives the model something new to learn.*
+*Annova = **Ann**otation + **nova** (Latin for "new"): every correction we make gives the model something new to learn.*
 
 **An AI-assisted image annotation platform that learns from every correction you make.**
 
