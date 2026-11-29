@@ -26,4 +26,4 @@ RETRAIN_EPOCHS = int(os.getenv("RETRAIN_EPOCHS", "10"))
 # often 0.1 to 0.4), so they are rescaled for the UI: raw ZERO_SHOT_MID shows as 0.50.
 ZERO_SHOT_MODEL = os.getenv("ZERO_SHOT_MODEL", "google/owlv2-base-patch16-ensemble")
 ZERO_SHOT_ENABLED = os.getenv("ZERO_SHOT_ENABLED", "1") == "1"
-ZERO_SHOT_MID = float(os.getenv("ZERO_SHOT_MID", "0.15"))
+ZERO_SHOT_MID = float(os.getenv("ZERO_SHOT_MID", "0.12"))  # chosen on COCO training images, eval/generalize.py

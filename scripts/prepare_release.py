@@ -52,7 +52,7 @@ from torchvision.transforms.functional import to_tensor
 
 model = fasterrcnn_resnet50_fpn_v2(weights=None, weights_backbone=None, box_detections_per_img=300)
 model.roi_heads.box_predictor = FastRCNNPredictor(model.roi_heads.box_predictor.cls_score.in_features, 2)
-model.load_state_dict(torch.load("{weights}", map_location="cpu"))
+model.load_state_dict(torch.load("{weights}", map_location="cpu", weights_only=True))
 model.eval()
 
 img = Image.open(sys.argv[1]).convert("RGB")
@@ -111,8 +111,13 @@ The same training recipe, run offline on 532 held-out MinneApple test crops (pyc
 | 100 | 0.76 | 0.37 | 0.36 |
 | 200 | 0.77 | 0.38 | 0.37 |
 
-This file is the model the app trained on my own labels and deployed after its guard checks (see the
-rounds above). Its AP50 on the held-out images of the last rounds was 0.88 (14 images).
+This file (v5) is the model the app trained on my own labels in project 5 and deployed after its guard
+checks (rounds above). Scored the same way on the 532 MinneApple test crops it reaches **AP50 0.46,
+mAP 0.20** (`eval/eval_app_model.py`), against 0.88 on held-out images labeled by me. The gap is mostly
+labeling policy, not model failure: my labels agree with MinneApple's at recall 0.70 and precision 0.61,
+and a model trained in the loop learns its annotator, not the benchmark. It also had fewer images (up to
+84 crops) and fewer epochs (6) than the offline runs. If you want the best score on MinneApple itself,
+train on MinneApple's own labels; if you want a model that labels like this dataset, use this one.
 
 ## How to use
 
@@ -137,6 +142,63 @@ Dataset:
 ```
 
 Code: LabelLoop, <https://github.com/<user>/<repo>>
+"""
+
+
+def offline_card(meta: dict, curve: dict, n: int, weights: str, repo: str | None) -> str:
+    def row(k):
+        r = curve.get(k)
+        return f"| {k if k else '0 (COCO model, apple class)'} | {float(r['AP50']):.2f} | {float(r['mAP']):.2f} | {float(r['AP_small']):.2f} |" if r else ""
+    table = "\n".join(x for x in (row(k) for k in sorted(curve)) if x)
+    return f"""---
+license: {LICENSE}
+library_name: pytorch
+pipeline_tag: object-detection
+tags: [object-detection, faster-rcnn, torchvision, agriculture, apples]
+datasets: [{repo or '<user>/orchardapple-instances-v1'}]
+---
+
+# OrchardApple detector (Faster R-CNN ResNet-50 FPN v2)
+
+An apple detector trained with the same fine-tuning code as LabelLoop, the annotation tool I built for
+the AI Vision course, on {n} crops (512 x 512) of the MinneApple training images with MinneApple's own
+labels. It is the best of my offline learning-curve models on the MinneApple test crops.
+
+- Architecture: `fasterrcnn_resnet50_fpn_v2`, new 2-class box head (background, apple)
+- Initialisation: COCO weights from torchvision (`FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1`)
+- Training: my own loop (SGD, lr 0.005, momentum 0.9, weight decay 1e-4, step decay at 70%,
+  horizontal flip and brightness/contrast jitter, batch 2, 3 trainable backbone stages),
+  {meta.get('epochs', '?')} epochs, seed {meta.get('seed', 0)}, {meta.get('train_seconds', '?')} s on a laptop CPU
+- File: `{weights}`
+
+## Evaluation on 532 held-out MinneApple test crops (pycocotools)
+
+| Training crops | AP50 | mAP@[.5:.95] | AP_small |
+|---|---|---|---|
+{table}
+
+The test crops come from images that were never used for training. The model inside the app (trained
+on my own labels during annotation) scores lower on this benchmark (AP50 0.46) because it learned my
+labeling policy, not MinneApple's; see the report.
+
+## How to use
+
+```bash
+python inference.py my_orchard_photo.jpg
+```
+
+## Limitations
+
+- Trained on MinneApple only: mostly red apples, one orchard region, daylight. Yellow-green apples are
+  missed far more often.
+- MinneApple labels only the front tree row and no fallen apples, so the model learned the same policy.
+- Small and heavily occluded apples remain the main source of misses.
+
+## Citation
+
+```bibtex
+{CITATION}
+```
 """
 
 
@@ -206,13 +268,38 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project", type=int, help="project whose latest detector version is released")
     ap.add_argument("--version", type=int, help="detector version (default: latest)")
+    ap.add_argument("--weights", type=Path, help="release this offline model instead of a project's model, "
+                    "e.g. eval/results/models/detector_n200.pt (its .json next to it)")
     ap.add_argument("--export", type=Path, help="export .zip from the app (COCO with images)")
     ap.add_argument("--out", type=Path, default=Path("data/release"))
     ap.add_argument("--push-model", metavar="USER/REPO")
     ap.add_argument("--push-dataset", metavar="USER/REPO")
     args = ap.parse_args()
 
-    if args.project is not None:
+    if args.weights is not None:
+        import csv
+        out = args.out / "model"
+        out.mkdir(parents=True, exist_ok=True)
+        meta = json.loads(args.weights.with_suffix(".json").read_text())
+        n = int(args.weights.stem.split("_n")[1])
+        curve = {}
+        f = Path("eval/results/detector_curve.csv")
+        if f.exists():
+            curve = {int(r["n_train_images"]): r for r in csv.DictReader(f.open())}
+        weights = f"orchardapple_frcnn_minneapple_n{n}.pt"
+        shutil.copy2(args.weights, out / weights)
+        (out / "training_meta.json").write_text(json.dumps(meta, indent=1))
+        (out / "inference.py").write_text(INFERENCE.format(weights=weights))
+        (out / "README.md").write_text(offline_card(meta, curve, n, weights, args.push_dataset))
+        for stale in ("training_rounds.json",):
+            (out / stale).unlink(missing_ok=True)
+        for old in out.glob("orchardapple_frcnn_v*.pt"):
+            old.unlink()
+        print(f"offline model n={n} -> {out}  ({(out / weights).stat().st_size / 1e6:.0f} MB)")
+        if args.push_model:
+            push(out, args.push_model, "model")
+
+    if args.project is not None and args.weights is None:
         from app.config import MODEL_DIR
         src = Path(MODEL_DIR) / f"project_{args.project}"
         versions = sorted(int(p.stem.split("_v")[1]) for p in src.glob("detector_v*.pt"))

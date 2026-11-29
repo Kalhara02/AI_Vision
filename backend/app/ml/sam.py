@@ -4,7 +4,7 @@ Plain mode: the image encoder runs once per image (features cached, LRU), every
 click only runs the light prompt encoder + mask decoder on the whole image.
 
 Focus mode (for small objects, inspired by the focus view of FocalClick,
-Chen et al. 2022): SAM resizes every input to 1024 px, so a 20 px apple in a
+Chen et al. 2022): SAM resizes every input to 1024 px, so a 20 px object in a
 512 px crop stays tiny. We first decode on the whole image to find roughly
 where the object is, then run SAM again on a window around it, about 3x the
 object size. That window is upscaled to 1024 px, so the object fills SAM's

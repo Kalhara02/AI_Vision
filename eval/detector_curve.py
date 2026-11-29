@@ -44,6 +44,8 @@ def main():
     ap.add_argument("--sizes", type=int, nargs="+", default=[0, 25, 50, 100, 200])
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--save-models", action="store_true",
+                    help="keep the trained weights in eval/results/models/ (sizes without a saved model are retrained)")
     ap.add_argument("--max-test", type=int, default=0, help="limit test crops (0 = all), for a quick run")
     ap.add_argument("--fresh", action="store_true",
                     help="ignore results already in detector_curve.csv (default: keep them and skip those sizes)")
@@ -80,10 +82,13 @@ def main():
         print(f"resuming: keeping results for n = {done} from {csv_path.name}")
     done_sizes = {r["n_train_images"] for r in rows}
 
+    model_dir = out / "models"
     for n in args.sizes:
-        if n in done_sizes:
+        wanted = args.save_models and n > 0 and not (model_dir / f"detector_n{n}.pt").exists()
+        if n in done_sizes and not wanted:
             print(f"skip n={n}: already done")
             continue
+        rows = [r for r in rows if r["n_train_images"] != n]  # a retrain replaces the old row
         t0 = time.time()
         if n == 0:
             model, label = build_pretrained()
@@ -100,6 +105,12 @@ def main():
             for d in detect(model, img, label, threshold=0.05):
                 dets.append({"image_id": iid, "category_id": 1, "bbox": d["bbox"], "score": d["score"]})
         (out / f"detections_n{n}.json").write_text(json.dumps(dets))
+        if args.save_models and n > 0:
+            import torch
+            model_dir.mkdir(exist_ok=True)
+            torch.save(model.state_dict(), model_dir / f"detector_n{n}.pt")
+            (model_dir / f"detector_n{n}.json").write_text(json.dumps({**meta, "trained_on": f"{n} MinneApple pool crops",
+                                                                        "seed": args.seed}, indent=1))
         m = evaluate(test_path, dets)
         row = {"n_train_images": n, **{k: round(v, 4) for k, v in m.items()},
                "train_seconds": meta["train_seconds"], "total_seconds": round(time.time() - t0, 1)}

@@ -6,7 +6,7 @@ evaluation additionally reports COCO mAP via pycocotools.
 
 image_uncertainty: sum of binary entropies of the detector's scores on one
 image. Boxes near 0.5 contribute most, confident boxes (near 0 or 1) almost
-nothing, so images with many "unsure" apples are ranked first (entropy-based
+nothing, so images with many "unsure" objects are ranked first (entropy-based
 uncertainty sampling, Settles 2009).
 """
 from __future__ import annotations

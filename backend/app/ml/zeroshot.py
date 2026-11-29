@@ -6,7 +6,7 @@ free-text queries, so a project with the classes "pothole, crack" or "tumor" get
 first image. The weights come from Hugging Face and run locally on the CPU, like SAM.
 
 What is ours: prompt building, decoding the raw outputs into pixel boxes (OWLv2 pads the image to a
-square, OWL-ViT v1 stretches it), per-class non-maximum suppression, score rescaling for the UI and
+square, OWL-ViT v1 stretches it), per-class non-maximum suppression, monotonic score rescaling for the UI and
 an LRU cache, so moving the threshold slider does not run the model again.
 """
 from __future__ import annotations
@@ -33,8 +33,11 @@ def prompt_for(name: str) -> str:
 
 
 def calibrate(raw: float, mid: float = ZERO_SHOT_MID) -> float:
-    """Map a raw OWL score to the 0..1 scale of the UI slider: `mid` -> 0.5, 2*mid and above -> 1."""
-    return float(min(1.0, raw / (2 * mid)))
+    """Map a raw OWL score to the 0..1 scale of the UI slider, piecewise linear: 0 -> 0, `mid` -> 0.5,
+    1 -> 1. Strictly increasing, so the ranking (and AP) is unchanged; only what 50% means moves.
+    `mid` is chosen on training images by eval/generalize.py (stage calibrate)."""
+    raw = min(max(float(raw), 0.0), 1.0)
+    return 0.5 * raw / mid if raw <= mid else 0.5 + 0.5 * (raw - mid) / (1 - mid)
 
 
 def decode(logits: np.ndarray, boxes: np.ndarray, width: int, height: int, padded_square: bool,
@@ -94,6 +97,15 @@ class ZeroShotService:
                 raise ZeroShotUnavailable(f"transformers is not installed: {exc}")
             self._processor = AutoProcessor.from_pretrained(self.model_id)
             self._model = AutoModelForZeroShotObjectDetection.from_pretrained(self.model_id).eval()
+
+    def unload(self) -> None:
+        """Free the model (about 1 GB with activations) before a training round; it reloads lazily.
+        Cached detections stay, so already-seen images need no reload."""
+        import gc
+
+        with self._lock:
+            self._model = self._processor = None
+        gc.collect()
 
     def detect(self, key: str, image: np.ndarray, names: list[str]) -> tuple[list[dict], float]:
         """Raw detections for `names` on an RGB image: [{bbox, query, raw}], query = index into names."""

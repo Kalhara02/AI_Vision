@@ -258,6 +258,10 @@ export default function AnnotatePage({ projectId, imageId }: { projectId: number
         n: fresh.length, version: r.version, threshold: thresholdRef.current, ms: r.ms,
         n_zero_shot: fresh.filter((q) => q.source === 'zero-shot').length,
       });
+      // Zero-shot takes several seconds on a CPU. Ask now for the image the user will most likely open
+      // next (the next unfinished one): the server caches the result, so it is ready when they get there.
+      const upcoming = images.slice(images.findIndex((i) => i.id === id) + 1).find((i) => i.status !== 'done');
+      if (upcoming) void api.proposals(upcoming.id, thresholdRef.current).catch(() => undefined);
     } catch (e) {
       setError(`Detector: ${(e as Error).message}`);
     }

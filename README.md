@@ -26,8 +26,8 @@ hard-coded). Three models help while labeling, all downloaded once and run local
 - **Insights**: time per image (manual vs. assisted), suggestions kept per model version, and every
   training round, live from the interaction logs.
 
-Evaluated on two domains: MinneApple (orchard apples, one small dense class: the in-depth case study)
-and a six-class COCO subset (street scenes, homes, animals: the generalization check).
+Evaluated on three domains: MinneApple (orchard apples, one small dense class: the in-depth case study),
+a six-class COCO subset (street scenes, homes, animals) and BCCD blood cell microscopy (medical, three classes).
 See `scripts/README.md` and `eval/README.md`.
 
 ## Quick start
@@ -199,6 +199,7 @@ docker-compose.yml
 - SAM 2: N. Ravi et al. SAM 2: Segment Anything in Images and Videos. arXiv:2408.00714, 2024.
 - Faster R-CNN: S. Ren, K. He, R. Girshick, J. Sun. NeurIPS 2015. torchvision v2 weights: Y. Li et al., 2021.
 - COCO: T.-Y. Lin et al. Microsoft COCO: Common Objects in Context. ECCV 2014.
+- BCCD: Shenggan et al. BCCD: Blood Cell Count and Detection dataset, 2018 (MIT licence), https://github.com/Shenggan/BCCD_Dataset
 - OWLv2: M. Minderer, A. Gritsenko, N. Houlsby. Scaling Open-Vocabulary Object Detection. NeurIPS 2023.
 - Active learning: B. Settles. Active Learning Literature Survey. University of Wisconsin-Madison, TR 1648, 2009.
 - Focus view idea: X. Chen et al. FocalClick: Towards Practical Interactive Image Segmentation. CVPR 2022.

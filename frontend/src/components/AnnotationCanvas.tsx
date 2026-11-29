@@ -175,6 +175,24 @@ const AnnotationCanvas = forwardRef<CanvasHandle, Props>(function AnnotationCanv
   ];
   const px = (screenPx: number) => screenPx / view.scale; // screen px -> image px
 
+  // Suggestion tags: above the box; if that spot is taken by an earlier tag (neighbouring small boxes),
+  // inside the top edge, then inside the bottom edge, so tags never print on top of each other.
+  const proposalLabels = (() => {
+    const placed: { x: number; y: number; w: number; h: number }[] = [];
+    return proposals.map((q) => {
+      const text = `${classes.size > 1 ? `${classes.get(q.class_id)?.name ?? '?'} ` : ''}${Math.round(q.score * 100)}%`;
+      const w = px(text.length * 6 + 4);
+      const h = px(14);
+      const x = q.bbox[0];
+      const hit = (y: number) => placed.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+      let y = q.bbox[1] - h;
+      if (hit(y)) y = q.bbox[1];
+      if (hit(y)) y = q.bbox[1] + q.bbox[3] - h;
+      placed.push({ x, y, w, h });
+      return { uid: q.uid, text, x, y };
+    });
+  })();
+
   // ---------- drafts ----------
   const closePolygon = () => {
     if (polyDraft.length < 3) return false;
@@ -368,15 +386,10 @@ const AnnotationCanvas = forwardRef<CanvasHandle, Props>(function AnnotationCanv
                 }}
               />
             ))}
-            {proposals.map((q) => (
-              <Label key={`pl${q.uid}`} x={q.bbox[0]} y={q.bbox[1] - px(14)} listening={false} scaleX={1 / view.scale} scaleY={1 / view.scale}>
+            {proposalLabels.map((l) => (
+              <Label key={`pl${l.uid}`} x={l.x} y={l.y} listening={false} scaleX={1 / view.scale} scaleY={1 / view.scale}>
                 <Tag fill="#ffd400" opacity={0.85} />
-                <Text
-                  text={`${classes.size > 1 ? `${classes.get(q.class_id)?.name ?? '?'} ` : ''}${Math.round(q.score * 100)}%`}
-                  fontSize={10}
-                  padding={1}
-                  fill="#111"
-                />
+                <Text text={l.text} fontSize={10} padding={1} fill="#111" />
               </Label>
             ))}
 

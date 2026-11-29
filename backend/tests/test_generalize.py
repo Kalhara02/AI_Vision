@@ -48,8 +48,10 @@ class TestZeroShotDecoding:
 
     def test_calibration_keeps_order_and_range(self):
         assert calibrate(0.15, 0.15) == pytest.approx(0.5)
-        assert calibrate(0.6, 0.15) == 1.0
-        assert calibrate(0.05, 0.15) < calibrate(0.1, 0.15)
+        assert calibrate(0.0, 0.15) == 0.0 and calibrate(1.0, 0.15) == pytest.approx(1.0)
+        xs = [0.01, 0.05, 0.1, 0.15, 0.3, 0.6, 0.9]
+        ys = [calibrate(x, 0.15) for x in xs]
+        assert ys == sorted(ys) and len(set(ys)) == len(ys)  # strictly increasing: no ties at the top
 
     def test_owlv2_boxes_use_the_padded_square(self):
         # a box in the middle of the square: on a 200 x 100 image OWLv2 normalises by 200 both ways

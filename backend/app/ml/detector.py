@@ -303,7 +303,7 @@ class DetectorService:
             # single-class models saved before multi-class support belong to the project's first class
             class_ids = meta.get("class_ids") or [classes[0][0]]
             model = build_finetune(num_classes=len(class_ids) + 1)
-            model.load_state_dict(torch.load(self.project_dir(pid) / f"detector_v{want}.pt", map_location="cpu"))
+            model.load_state_dict(torch.load(self.project_dir(pid) / f"detector_v{want}.pt", map_location="cpu", weights_only=True))
             loaded = _Loaded(want, model.to(device()).eval(), class_ids, self._weak(meta, class_ids))
         self._models[pid] = loaded
         return loaded
@@ -414,6 +414,8 @@ class DetectorService:
         try:
             class_ids = [cid for cid, _ in classes]
             train_s, hold_s = split_holdout(samples)
+            from .zeroshot import zero_shot_service
+            zero_shot_service.unload()  # training + OWLv2 together exceeded 8 GB; it reloads for the guard
             model, meta = train_detector(train_s, cfg, progress=progress, class_ids=class_ids)
             info = {"round": len(self._rounds(pid)) + 1, "trigger": trigger, "n_finished": len(samples),
                     "n_train": len(train_s), "n_holdout": len(hold_s), "n_classes": len(class_ids),

@@ -38,7 +38,7 @@ def main():
         raise SystemExit(f"no detector in {src}")
     v = args.version or versions[-1]
     model = build_finetune()
-    model.load_state_dict(torch.load(src / f"detector_v{v}.pt", map_location="cpu"))
+    model.load_state_dict(torch.load(src / f"detector_v{v}.pt", map_location="cpu", weights_only=True))
     model = model.to(device()).eval()
 
     test_path = args.data / "coco_crops_test.json"

@@ -15,6 +15,7 @@ Prepare the data first with `make data ...` (see `scripts/README.md`).
 | `make eval-effort` | manual vs. assisted time, clicks, quality vs. ground truth, suggestion acceptance | `effort_summary.md`, `effort_time.png` |
 | `make eval-v5` | the model the app trained (project 5) on the MinneApple test crops | `app_model_p5_v5.json` |
 | `make data-coco` + `make eval-generalize` | second domain (6 COCO classes): zero-shot OWLv2 vs. the learning loop after 25/50/100 images, and SAM NoC | `generalize_coco_sub.json` |
+| `make data-bccd` + `make eval-generalize-bccd` | third domain, medical microscopy (BCCD: red/white blood cells, platelets): zero-shot vs. learning loop | `generalize_bccd.json` |
 
 ## User study (effort)
 

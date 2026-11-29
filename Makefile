@@ -1,4 +1,4 @@
-.PHONY: up down logs test test-local reset data data-coco eval eval-detector eval-sam eval-effort eval-failures eval-quick eval-sim eval-al eval-generalize eval-v5
+.PHONY: up down logs test test-local reset data data-coco data-bccd eval eval-detector eval-sam eval-effort eval-failures eval-quick eval-sim eval-al eval-generalize eval-generalize-bccd eval-v5
 
 up:            ## build and start everything (http://localhost:8080)
 	docker compose up --build
@@ -31,6 +31,12 @@ RUN = docker compose run --rm backend python
 
 data-coco:     ## second domain: COCO val2017 subset (download val2017 + annotations into data/raw/coco first)
 	$(RUN) scripts/make_coco_subset.py
+
+data-bccd:     ## third domain, medical: BCCD blood cells (git clone https://github.com/Shenggan/BCCD_Dataset data/raw/BCCD_Dataset first)
+	$(RUN) scripts/make_bccd_subset.py
+
+eval-generalize-bccd: ## zero-shot vs learning loop on blood cell microscopy (boxes only, no SAM stage)
+	$(RUN) eval/generalize.py --data data/bccd --stages calibrate zeroshot trained
 
 eval-generalize: ## zero-shot vs learning loop vs SAM on the COCO subset (slow on CPU, resumable)
 	$(RUN) eval/generalize.py
