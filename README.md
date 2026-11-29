@@ -18,8 +18,6 @@ The more you label, the better the suggestions get.
 [![Dataset](https://img.shields.io/badge/🤗%20Dataset-minneapple--assisted--labels-FFD21E)](https://huggingface.co/datasets/Kalhara14/minneapple-assisted-labels)
 [![Models](https://img.shields.io/badge/🤗%20Models-multidomain--detectors-FFD21E)](https://huggingface.co/Kalhara14/multidomain-detectors)
 
-![LabelLoop annotation view](docs/screenshot.png)
-
 </div>
 
 ---
