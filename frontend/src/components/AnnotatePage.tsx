@@ -664,15 +664,28 @@ export default function AnnotatePage({ projectId, imageId }: { projectId: number
 
         <aside className="panel">
           <section>
-            <h4>Classes</h4>
+            <h4 className="row-between">
+              <span>Classes</span>
+              <span className="count-total" title="Labeled objects on this image (+ open suggestions)">
+                {anns.length} labeled{assisted && proposals.length > 0 ? ` · +${proposals.length} suggested` : ''}
+              </span>
+            </h4>
             <ul className="class-pick">
-              {project?.classes.map((c, i) => (
-                <li key={c.id} className={c.id === activeClassId ? 'active' : ''} onClick={() => chooseClass(c.id)}>
-                  <span className="swatch" style={{ background: c.color }} />
-                  <span className="grow">{c.name}</span>
-                  {i < 9 && <span className="kbd">{i + 1}</span>}
-                </li>
-              ))}
+              {project?.classes.map((c, i) => {
+                const labeled = anns.filter((a) => a.class_id === c.id).length;
+                const suggested = assisted ? proposals.filter((q) => q.class_id === c.id).length : 0;
+                return (
+                  <li key={c.id} className={c.id === activeClassId ? 'active' : ''} onClick={() => chooseClass(c.id)}>
+                    <span className="swatch" style={{ background: c.color }} />
+                    <span className="grow">{c.name}</span>
+                    <span className="class-count" title={`${labeled} labeled, ${suggested} suggested`}>
+                      <b className={labeled ? '' : 'zero'} style={labeled ? { color: c.color } : undefined}>{labeled}</b>
+                      {suggested > 0 && <span className="pending">+{suggested}</span>}
+                    </span>
+                    {i < 9 && <span className="kbd">{i + 1}</span>}
+                  </li>
+                );
+              })}
             </ul>
             {project && project.classes.length === 0 && (
               <p className="muted small">No classes yet. Add them on the <a href={`#/projects/${projectId}`}>project page</a>.</p>
