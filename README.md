@@ -79,8 +79,6 @@ Evaluated on three very different domains with the same pipeline:
   <img src="docs/effort_time.png" width="48%" alt="Manual vs assisted time">
 </p>
 
-The full analysis is in the [project report](docs/LabelLoop_Report.pdf).
-
 ---
 
 ## ⚙️ How it works
@@ -218,19 +216,6 @@ All application logic, the training pipeline and the model integration are writt
 | Training rounds: auto trigger, hold-out guard, class-aware mAP50, uncertainty ranking, next-image queue | NumPy |
 | Evaluation: learning curve, NoC simulation, simulated annotator, active learning, effort analysis, failure galleries, cross-domain generalization | pycocotools, SciPy, Matplotlib |
 | Data preparation (splits, mask to COCO, crops, subsets) | OpenCV, NumPy |
-
----
-
----
-
-## 🔗 Links
-
-| | |
-|---|---|
-| 📄 Report | [docs/LabelLoop_Report.pdf](docs/LabelLoop_Report.pdf) |
-| 🎬 Demo video | [Watch the demo](VIDEO_LINK) |
-| 🗃️ Exported dataset | [Kalhara14/minneapple-assisted-labels](https://huggingface.co/datasets/Kalhara14/minneapple-assisted-labels) (40 images, 605 labeled apples, COCO format) |
-| 🤖 Trained models | [Kalhara14/multidomain-detectors](https://huggingface.co/Kalhara14/multidomain-detectors) (apples, blood cells, everyday scenes) |
 
 ---
 
