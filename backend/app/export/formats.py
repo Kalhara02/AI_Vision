@@ -47,7 +47,7 @@ def to_coco(images: list[ExpImage], anns: list[ExpAnnotation], categories: list[
             description: str = "") -> dict:
     out = {
         "info": {
-            "description": description or "Exported from LabelLoop",
+            "description": description or "Exported from Annova",
             "version": "1.0",
             "date_created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         },

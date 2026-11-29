@@ -14,7 +14,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="LabelLoop API", version="0.1.0", lifespan=lifespan,
+app = FastAPI(title="Annova API", version="0.1.0", lifespan=lifespan,
               description="AI-assisted image annotation platform (course project)")
 
 

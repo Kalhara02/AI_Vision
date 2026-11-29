@@ -1,4 +1,4 @@
-/** Small inline SVG icon set (drawn for this project, stroke style), plus the LabelLoop logo. */
+/** Small inline SVG icon set (drawn for this project, stroke style), plus the Annova logo. */
 import type { ReactNode } from 'react';
 
 const P: Record<string, ReactNode> = {
@@ -117,7 +117,7 @@ export function Icon({ name, size = 18, className }: { name: IconName; size?: nu
 /** Logo: a labeled object (box with a corner handle) inside a loop. */
 export function Logo({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-label="LabelLoop">
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-label="Annova">
       <defs>
         <linearGradient id="ll-grad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#5b8cff" />

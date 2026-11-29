@@ -13,7 +13,7 @@ export default function TopNav({ crumbs = [] }: { crumbs?: { label: string; href
     <header className="topnav">
       <a href="#/" className="brand">
         <Logo />
-        <span className="brand-name">LabelLoop</span>
+        <span className="brand-name">Annova</span>
       </a>
       <nav className="crumbs">
         <a href="#/">Projects</a>

@@ -58,7 +58,7 @@ def build_zip(fmt: str, images: list[ExpImage], anns: list[ExpAnnotation], categ
                     z.write(src, f"{img_dir}/{im.file_name}", compress_type=zipfile.ZIP_STORED)
 
         z.writestr("README.txt", (
-            f"Dataset exported from LabelLoop\n"
+            f"Dataset exported from Annova\n"
             f"project: {project_name}\nformat: {fmt}\n"
             f"images: {len(images)}\nannotations: {len(anns)}\n"
             f"classes: {', '.join(categories)}\n"
