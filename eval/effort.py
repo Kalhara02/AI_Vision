@@ -68,6 +68,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--logs", type=Path, required=True)
     ap.add_argument("--export", type=Path, help="COCO export of the study project")
+    ap.add_argument("--only-export", action="store_true",
+                    help="restrict every number to the images in --export (e.g. a subset of the labeled images)")
     ap.add_argument("--gt", type=Path, help="ground truth COCO of the crops (coco_crops_study.json)")
     ap.add_argument("--gt-masks", type=Path, help="default: <gt folder>/crops_study/masks")
     ap.add_argument("--idle", type=float, default=60.0, help="gaps longer than this (s) are not active time")
@@ -83,7 +85,11 @@ def main():
 
     if args.export and args.gt:
         mask_dir = args.gt_masks or args.gt.parent / "crops_study" / "masks"
-        q = quality(load_coco(args.export), load_coco(args.gt), mask_dir)
+        export = load_coco(args.export)
+        q = quality(export, load_coco(args.gt), mask_dir)
+        if args.only_export:  # report time and quality on exactly the exported images
+            keep = {im["id"] for im in export["images"]}
+            rows = [r for r in rows if r["image_id"] in keep]
         for r in rows:
             r.update(q.get(r["image_id"], {}))
 

@@ -7,6 +7,7 @@ Nothing in it is specific to that dataset: point --data at any COCO export, Labe
     docker compose run --rm backend python eval/generalize.py                 # everything (~2 h on a CPU)
     docker compose run --rm backend python eval/generalize.py --stages calibrate zeroshot
     docker compose run --rm backend python eval/generalize.py --retrain      # train again, keep zero-shot
+    docker compose run --rm backend python eval/generalize.py --stages trained --sizes 50 --save-models
 
 Stages (each saved as soon as it finishes, so an interrupted run resumes):
   calibrate choose ZERO_SHOT_MID on the POOL images: the raw OWLv2 score that maximises F1 (IoU 0.5,
@@ -168,6 +169,8 @@ def main():
     ap.add_argument("--sizes", type=int, nargs="+", default=[25, 50])
     ap.add_argument("--epochs", type=int, default=6, help="6 = what the app's automatic rounds use")
     ap.add_argument("--retrain", action="store_true", help="drop earlier trained results and train again")
+    ap.add_argument("--save-models", action="store_true",
+                    help="keep the trained weights in eval/results/models/<data>_n<n>.pt (sizes without one are retrained)")
     ap.add_argument("--calib-images", type=int, default=100, help="pool images used to choose ZERO_SHOT_MID")
     ap.add_argument("--max-objects", type=int, default=300, help="SAM: random test instances")
     ap.add_argument("--min-area", type=int, default=100, help="SAM: skip instances smaller than this (px)")
@@ -257,7 +260,9 @@ def main():
         random.Random(args.seed).shuffle(samples)
         res.setdefault("trained", {})
         for n in args.sizes:
-            if (str(n) in res["trained"] and dets_file(f"app_n{n}").exists()) or n > len(samples):
+            model_file = results_dir() / "models" / f"{args.data.name}_n{n}.pt"
+            need_model = args.save_models and not model_file.exists()
+            if (str(n) in res["trained"] and dets_file(f"app_n{n}").exists() and not need_model) or n > len(samples):
                 print(f"skip n={n}")
                 continue
             model, meta = train_detector(samples[:n], TrainConfig(epochs=args.epochs, seed=args.seed), class_ids=cat_ids)
@@ -279,6 +284,15 @@ def main():
                                       "epochs": args.epochs, "train_seconds": meta["train_seconds"]}
             save()
             print(f"n={n}", json.dumps(res["trained"][str(n)]))
+            if args.save_models:
+                import torch
+                model_file.parent.mkdir(exist_ok=True)
+                torch.save(model.state_dict(), model_file)
+                model_file.with_suffix(".json").write_text(json.dumps({
+                    "class_ids": cat_ids, "class_names": names, "n_images": n, "data": args.data.name,
+                    "epochs": args.epochs, "seed": args.seed, "train_seconds": meta["train_seconds"],
+                    "boxes_per_class": res["trained"][str(n)]["boxes_per_class"]}, indent=1))
+                print(f"saved {model_file}")
             del model, dets, app
             gc.collect()
 
