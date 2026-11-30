@@ -199,6 +199,19 @@ flowchart LR
 
 All evaluation scripts run inside the backend container and write to `eval/results/`.
 
+See [`eval/README.md`](eval/README.md) for details.
+
+| Command | Measures |
+|---|---|
+| `make eval-detector` | learning curve: pretrained vs. fine-tuned on 25 / 50 / 100 / 200 images |
+| `make eval-sam` | SAM clicks to a good outline (NoC), IoU per click |
+| `make eval-sim` | simulated annotator calibrated from real user logs |
+| `make eval-al` | active learning: uncertainty vs. random sampling |
+| `make eval-effort` | user study: time, clicks and quality, manual vs. assisted |
+| `make eval-failures` | failure case galleries |
+| `make eval-generalize` | everyday scenes (COCO): zero-shot vs. learning loop vs. SAM |
+| `make eval-generalize-bccd` | blood cells (BCCD): zero-shot vs. learning loop |
+
 ## 🧩 What is ours and what is used
 
 All application logic, the training pipeline and the model integration are written for this project. Libraries are used only as building blocks. No existing annotation tool is used, forked or wrapped, and no model is called through a hosted API.
