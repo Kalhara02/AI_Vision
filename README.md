@@ -35,7 +35,6 @@ The more you label, the better the suggestions get.
 - [Architecture](#-architecture)
 - [Evaluation](#-evaluation)
 - [What is ours and what is used](#-what-is-ours-and-what-is-used)
-- [Links](#-links)
 
 ---
 
