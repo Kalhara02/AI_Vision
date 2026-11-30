@@ -104,12 +104,17 @@ input[type=color] { width: 26px; height: 26px; padding: 0; border: none; backgro
 .topnav {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 18px;
-  height: 58px; padding: 0 24px;
+  height: 68px; padding: 0 28px;
   background: rgba(11, 13, 18, 0.85); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line-soft);
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
-.brand-name { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+.brand-name {
+  font-weight: 800; font-size: 26px; letter-spacing: -0.035em; line-height: 1;
+  background: linear-gradient(135deg, #ffffff 30%, #b9c8ff 70%, var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand + .crumbs { padding-left: 18px; border-left: 1px solid var(--line); height: 26px; display: flex; align-items: center; }
 .crumbs { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
 .crumbs a { color: var(--muted); }
 .crumbs a:hover { color: var(--text); }

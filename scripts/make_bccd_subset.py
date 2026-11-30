@@ -2,7 +2,7 @@
 
 BCCD (Blood Cell Count and Detection; Shenggan et al., MIT licence) has 364 blood smear images,
 640 x 480, with boxes for red blood cells, white blood cells and platelets (Pascal VOC XML). It is a
-domain that no part of LabelLoop was designed for, which is the point of the test. Get it with git
+domain that no part of Annova was designed for, which is the point of the test. Get it with git
 (no ZIP download needed):
 
     git clone https://github.com/Shenggan/BCCD_Dataset data/raw/BCCD_Dataset
@@ -71,7 +71,7 @@ def main():
 
     cats = [{"id": i + 1, "name": n, "supercategory": "blood cell"} for i, n in enumerate(NAMES.values())]
     cid = {c["name"]: c["id"] for c in cats}
-    data = {s: {"info": {"description": f"BCCD ({s}) for LabelLoop, {how}"}, "licenses": [{"name": "MIT"}],
+    data = {s: {"info": {"description": f"BCCD ({s}) for Annova, {how}"}, "licenses": [{"name": "MIT"}],
                 "categories": cats, "images": [], "annotations": []} for s in ("pool", "test")}
     (args.out / "images").mkdir(parents=True, exist_ok=True)
     ann_id = 1

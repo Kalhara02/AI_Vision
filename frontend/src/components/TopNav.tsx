@@ -12,7 +12,7 @@ export default function TopNav({ crumbs = [] }: { crumbs?: { label: string; href
   return (
     <header className="topnav">
       <a href="#/" className="brand">
-        <Logo />
+        <Logo size={36} />
         <span className="brand-name">Annova</span>
       </a>
       <nav className="crumbs">

@@ -6,7 +6,7 @@
 
 **An AI-assisted image annotation platform that learns from every correction you make.**
 
-Upload images, define our own classes, and label with AI suggestions from the very first image.
+Upload images, define your own classes, and label with AI suggestions from the very first image.
 The more you label, the better the suggestions get.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -30,7 +30,7 @@ The more you label, the better the suggestions get.
 - [Results](#-results)
 - [How it works](#-how-it-works)
 - [Quick start](#-quick-start)
-- [Using LabelLoop](#-using-labelloop)
+- [Using Annova](#-using-annova)
 - [Export formats](#-export-formats)
 - [Architecture](#-architecture)
 - [Evaluation](#-evaluation)
@@ -137,12 +137,12 @@ cd frontend && npm install && npm run dev      # http://localhost:5173
 
 ---
 
-## 🖱️ Using LabelLoop
+## 🖱️ Using Annova
 
 1. **Create a project** with a name and its classes, e.g. `car, truck, bus`.
 2. **Upload images** by drag and drop (JPEG, PNG, WebP, TIFF).
 3. **Annotate.** Suggestions appear as dashed boxes. Click to accept, right-click to reject, `A` to accept all. Draw boxes (`B`), polygons (`P`) or click objects with the smart tool (`S`). Work is autosaved.
-4. **Finish** an image with `Ctrl+Enter`. LabelLoop jumps to the next one and trains in the background.
+4. **Finish** an image with `Ctrl+Enter`. Annova jumps to the next one and trains in the background.
 5. **Export** from the project page.
 ---
 

@@ -1,4 +1,4 @@
-"""Build a small multi-class benchmark from COCO val2017 to test LabelLoop outside orchards.
+"""Build a small multi-class benchmark from COCO val2017 to test Annova outside orchards.
 
 COCO (Lin et al. 2014) is used here only as a second, very different image domain (street scenes,
 homes, animals) with several classes and instance masks, so the same evaluation as for MinneApple
@@ -54,7 +54,7 @@ def main():
     (args.out / "images").mkdir(parents=True, exist_ok=True)
     for name, ims in split.items():
         ids = {im["id"] for im in ims}
-        sub = {"info": {"description": f"COCO val2017 subset ({name}) for LabelLoop", "classes": args.classes},
+        sub = {"info": {"description": f"COCO val2017 subset ({name}) for Annova", "classes": args.classes},
                "licenses": coco.get("licenses", []), "categories": cats,
                "images": [{k: im[k] for k in ("id", "file_name", "width", "height")} for im in ims],
                "annotations": [a for a in anns if a["image_id"] in ids]}

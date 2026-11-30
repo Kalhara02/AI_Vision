@@ -2,7 +2,7 @@
 
 Runs the app's own code (app/ml/zeroshot.py, app/ml/detector.py, app/ml/sam.py) on a COCO-format
 dataset with several user-chosen classes (by default the COCO subset from scripts/make_coco_subset.py).
-Nothing in it is specific to that dataset: point --data at any COCO export, LabelLoop's own included.
+Nothing in it is specific to that dataset: point --data at any COCO export, Annova's own included.
 
     docker compose run --rm backend python eval/generalize.py                 # everything (~2 h on a CPU)
     docker compose run --rm backend python eval/generalize.py --stages calibrate zeroshot

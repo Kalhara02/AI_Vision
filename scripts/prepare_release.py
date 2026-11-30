@@ -41,7 +41,7 @@ CITATION = """@article{haeni2020minneapple,
   doi     = {10.1109/LRA.2020.2965061}
 }"""
 
-INFERENCE = '''"""Run the LabelLoop apple detector on one image (needs torch, torchvision, pillow)."""
+INFERENCE = '''"""Run the Annova apple detector on one image (needs torch, torchvision, pillow)."""
 import sys
 
 import torch
@@ -115,9 +115,9 @@ pipeline_tag: object-detection
 tags: [object-detection, faster-rcnn, torchvision, multi-domain, annotation]
 ---
 
-# Detectors trained with LabelLoop, one per domain
+# Detectors trained with Annova, one per domain
 
-LabelLoop is the general-purpose annotation platform I built for the AI Vision course. Its learning
+Annova is the general-purpose annotation platform I built for the AI Vision course. Its learning
 loop fine-tunes a Faster R-CNN on whatever classes a project defines. These are three models trained
 with exactly that code on three very different image domains, to show that the same pipeline works
 beyond one dataset. Each folder holds one model; nothing was tuned per domain.
@@ -134,7 +134,7 @@ All scores are on held-out test images never used for training (pycocotools, IoU
   flip and brightness/contrast jitter, batch 2), CPU only
 
 The full evaluation (learning curves, comparison with zero-shot suggestions, effort saved, failure
-analysis) is in the project report linked from the LabelLoop repository.
+analysis) is in the project report linked from the Annova repository.
 
 ## How to use
 
@@ -178,7 +178,7 @@ datasets: [{repo or '<user>/minneapple-assisted-labels'}]
 
 # OrchardApple detector (Faster R-CNN ResNet-50 FPN v2)
 
-This is the detector that suggests apples inside LabelLoop, the annotation tool I built for the AI
+This is the detector that suggests apples inside Annova, the annotation tool I built for the AI
 Vision course. It starts from torchvision's COCO weights and is fine-tuned inside the app, in rounds,
 on the images the annotator has finished. Each new model is only deployed if it scores at least as
 well as the current one on held-out finished images.
@@ -187,7 +187,7 @@ well as the current one on held-out finished images.
 - Initialisation: COCO weights from torchvision (`FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1`)
 - Training: my own loop (SGD, lr 0.005, momentum 0.9, weight decay 1e-4, step decay at 70%,
   horizontal flip and brightness/contrast jitter, batch 2, 3 trainable backbone stages)
-- Data: 512 px crops of MinneApple orchard images, labeled in LabelLoop
+- Data: 512 px crops of MinneApple orchard images, labeled in Annova
 - File: `{weights}` (version {meta.get('version', '?')}, {meta.get('epochs', '?')} epochs per round)
 
 ## Training rounds inside the app
@@ -239,7 +239,7 @@ Dataset:
 {CITATION}
 ```
 
-Code: LabelLoop, <https://github.com/<user>/<repo>>
+Code: Annova, <https://github.com/<user>/<repo>>
 """
 
 
@@ -258,7 +258,7 @@ datasets: [{repo or '<user>/minneapple-assisted-labels'}]
 
 # frcnn-minneapple-200: Faster R-CNN ResNet-50 FPN v2 fine-tuned on MinneApple
 
-A Faster R-CNN fine-tuned with the same training code as LabelLoop, the annotation tool I built for
+A Faster R-CNN fine-tuned with the same training code as Annova, the annotation tool I built for
 the AI Vision course, on {n} crops (512 x 512) of the MinneApple training images with MinneApple's own
 labels. It is the best of my offline learning-curve models on the MinneApple test crops.
 
@@ -313,7 +313,7 @@ size_categories: [n<1K]
 # minneapple-assisted-labels: AI-assisted apple instance labels on MinneApple crops
 
 {n_img} orchard image crops (512 x 512) with **{n_ann} apple instances** as polygons and boxes,
-in COCO format. I labeled them with LabelLoop in assisted mode: the app's own detector (fine-tuned
+in COCO format. I labeled them with Annova in assisted mode: the app's own detector (fine-tuned
 inside the tool on my labels, versions v3 to v5) proposed apples, SAM 2.1 turned clicks into
 outlines, and I checked and corrected every object before marking the image done.
 
@@ -340,7 +340,7 @@ One-to-one (Hungarian) matching on mask IoU, a match being IoU >= 0.5:
 | Mean mask IoU of matched apples | 0.72 |
 | Labeling time | 38 s per crop, 0.42 clicks per apple |
 
-The full analysis of these numbers is in the project report linked from the LabelLoop repository.
+The full analysis of these numbers is in the project report linked from the Annova repository.
 
 ## Which crops are included
 
@@ -370,7 +370,7 @@ def push(folder: Path, repo: str, kind: str):
     api = HfApi()
     api.create_repo(repo, repo_type=kind, exist_ok=True)
     api.upload_folder(folder_path=str(folder), repo_id=repo, repo_type=kind,
-                      commit_message="LabelLoop release")
+                      commit_message="Annova release")
     print(f"uploaded {folder} -> https://huggingface.co/{'datasets/' if kind == 'dataset' else ''}{repo}")
 
 
