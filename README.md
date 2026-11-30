@@ -71,7 +71,7 @@ Evaluated on three very different domains with the same pipeline:
 | Metric | Result |
 |---|---|
 | ⏱️ Time per image | **64% less** with AI assistance |
-| 😊 System Usability Scale | **82.5** ("excellent" range) |
+| 😊 System Usability Scale | **82.5** (well above the 68 benchmark) |
 | 🤖 Simulated annotator | **58%** effort saved |
 
 <p align="center">
